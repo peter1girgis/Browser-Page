@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clarity - Your Smart Browser Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066ff;
+            --primary-dark: #0052cc;
+            --accent: #00d4ff;
+            --surface: #ffffff;
+            --surface-alt: #f8fafb;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        html.dark-mode {
+            --surface: #0f1419;
+            --surface-alt: #1a1f2e;
+            --text-primary: #f5f5f5;
+            --text-secondary: #b0b0c0;
+            --border: #2a2f3a;
+            --primary: #4d9eff;
+            --primary-dark: #3d7fdf;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0066ff 0%, #00d4ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+        }
+
+        html.dark-mode body {
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a2a3a 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+            padding: 0 20px;
+            animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .logo-icon:hover {
+            transform: scale(1.08) rotate(5deg);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px rgba(255, 255, 255, 0.2);
+        }
+
+        nav {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        nav a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav a:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        nav a:hover:before {
+            left: 0;
+        }
+
+        nav a:hover {
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 70px;
+        }
+
+        /* Search Section */
+        .search-section {
+            width: 100%;
+            max-width: 750px;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .search-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-header h1 {
+            font-size: 52px;
+            color: #ffffff;
+            margin-bottom: 12px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            line-height: 1.1;
+        }
+
+        .search-header h1 span {
+            background: linear-gradient(135deg, #4dffff, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .search-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 15px;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        .search-box {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .search-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: linear-gradient(135deg, #f8fafb 0%, #f5f7fa 100%);
+            border-radius: 16px;
+            padding: 15px 20px;
+            margin-bottom: 18px;
+            border: 1.5px solid rgba(200, 200, 220, 0.5);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .search-input-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.15), 0 12px 30px rgba(0, 102, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .search-input-wrapper input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 15px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .search-input-wrapper input::placeholder {
+            color: #b0b0c0;
+            font-weight: 400;
+        }
+
+        .search-icon {
+            color: var(--primary);
+            font-size: 20px;
+            opacity: 0.8;
+        }
+
+        .search-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-actions button {
+            padding: 11px 18px;
+            border: 1.5px solid rgba(0, 102, 255, 0.2);
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.08) 0%, rgba(77, 158, 255, 0.08) 100%);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+            letter-spacing: 0.2px;
+        }
+
+        .search-actions button:hover {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.15) 0%, rgba(77, 158, 255, 0.15) 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 102, 255, 0.25);
+        }
+
+        .search-actions button:active {
+            transform: translateY(-1px);
+        }
+
+        /* Widgets Section */
+        .widgets-section {
+            width: 100%;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .widgets-header {
+            margin-bottom: 28px;
+            padding: 0 20px;
+        }
+
+        .widgets-header h2 {
+            font-size: 22px;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .widgets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 26px;
+            padding: 0 20px;
+        }
+
+        .widget {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .widget::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 102, 255, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            transition: all 0.5s ease;
+        }
+
+        .widget:hover::before {
+            top: -25%;
+            right: -25%;
+        }
+
+        .widget:hover {
+            transform: translateY(-16px);
+            box-shadow: 0 30px 70px rgba(0, 102, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            border-color: rgba(0, 102, 255, 0.3);
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .widget-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+
+        .widget-icon {
+            font-size: 32px;
+            opacity: 0.7;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .widget:hover .widget-icon {
+            opacity: 1;
+            transform: scale(1.2) rotate(12deg);
+        }
+
+        .widget-content {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+            max-height: none;
+            overflow: visible;
+        }
+
+        .note-item, .bookmark-item {
+            padding: 16px 18px;
+            background: linear-gradient(135deg, #f8fafb 0%, #f5f7fa 100%);
+            border-radius: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            border-left: 4px solid var(--primary);
+            word-break: break-word;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            font-weight: 500;
+        }
+
+        .note-item:hover, .bookmark-item:hover {
+            background: linear-gradient(135deg, #eff5ff 0%, #ebf2ff 100%);
+            border-left-color: var(--primary-dark);
+            transform: translateX(6px);
+            box-shadow: 0 4px 12px rgba(0, 102, 255, 0.12);
+        }
+
+        .widget-action {
+            margin-top: 24px;
+            padding: 14px;
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.1) 0%, rgba(77, 158, 255, 0.1) 100%);
+            border: 1.5px solid rgba(0, 102, 255, 0.35);
+            border-radius: 12px;
+            color: var(--primary);
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            letter-spacing: 0.2px;
+        }
+
+        .widget-action:hover {
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.18) 0%, rgba(77, 158, 255, 0.18) 100%);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 102, 255, 0.2);
+        }
+
+        /* Stats Widget */
+        .stats-widget {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.08) 0%, rgba(77, 158, 255, 0.08) 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(0, 102, 255, 0.15);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .stat:hover {
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.15) 0%, rgba(77, 158, 255, 0.15) 100%);
+            transform: scale(1.06);
+            border-color: rgba(0, 102, 255, 0.25);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -1px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.99);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 28px;
+            padding: 36px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .modal-close {
+            font-size: 32px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            background: rgba(0, 0, 0, 0.08);
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.2px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s;
+            background: var(--surface);
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 130px;
+            font-family: inherit;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            letter-spacing: 0.2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(0, 102, 255, 0.35);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 10px 30px rgba(0, 102, 255, 0.45);
+            transform: translateY(-3px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--surface-alt);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #eff5ff;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.45);
+            transform: translateY(-3px);
+        }
+
+        /* List Container */
+        .list-container {
+            max-height: 350px;
+            overflow-y: auto;
+            margin-bottom: 24px;
+            padding-right: 8px;
+        }
+
+        .list-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .list-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .list-container::-webkit-scrollbar-thumb {
+            background: rgba(0, 102, 255, 0.25);
+            border-radius: 4px;
+        }
+
+        .list-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 102, 255, 0.45);
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 18px;
+            background: linear-gradient(135deg, #f8fafb 0%, #f5f7fa 100%);
+            border-radius: 14px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-primary);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .list-item:hover {
+            background: linear-gradient(135deg, #eff5ff 0%, #ebf2ff 100%);
+            transform: translateX(6px);
+            box-shadow: 0 6px 14px rgba(0, 102, 255, 0.12);
+        }
+
+        .list-item-text {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .list-item-delete {
+            cursor: pointer;
+            color: var(--danger);
+            font-weight: bold;
+            margin-right: 8px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.08);
+            font-size: 18px;
+        }
+
+        .list-item-delete:hover {
+            color: #ffffff;
+            background: var(--danger);
+            transform: scale(1.15);
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.92);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        html.dark-mode .widget {
+            background: rgba(26, 31, 46, 0.95);
+            border-color: rgba(77, 158, 255, 0.2);
+        }
+
+        html.dark-mode .btn-primary {
+            background: linear-gradient(135deg, #4d9eff 0%, #3d7fdf 100%);
+            box-shadow: 0 6px 20px rgba(77, 158, 255, 0.4);
+        }
+
+        html.dark-mode .btn-primary:hover {
+            box-shadow: 0 10px 30px rgba(77, 158, 255, 0.5);
+        }
+
+        html.dark-mode .btn-secondary {
+            background: rgba(42, 47, 58, 0.8);
+            border-color: rgba(77, 158, 255, 0.3);
+        }
+
+        html.dark-mode .btn-secondary:hover {
+            background: rgba(77, 158, 255, 0.15);
+            border-color: #4d9eff;
+        }
+
+        html.dark-mode .search-box {
+            background: rgba(26, 31, 46, 0.96);
+            border-color: rgba(77, 158, 255, 0.2);
+        }
+
+        html.dark-mode .search-input-wrapper {
+            background: linear-gradient(135deg, #1a1f2e 0%, #161b2a 100%);
+            border-color: rgba(77, 158, 255, 0.2);
+        }
+
+        html.dark-mode .search-actions button {
+            border-color: rgba(77, 158, 255, 0.25);
+            background: linear-gradient(135deg, rgba(77, 158, 255, 0.12) 0%, rgba(61, 127, 223, 0.12) 100%);
+            color: #4d9eff;
+        }
+
+        html.dark-mode .search-actions button:hover {
+            background: linear-gradient(135deg, rgba(77, 158, 255, 0.2) 0%, rgba(61, 127, 223, 0.2) 100%);
+        }
+
+        html.dark-mode .note-item,
+        html.dark-mode .bookmark-item {
+            background: linear-gradient(135deg, #1a1f2e 0%, #161b2a 100%);
+            border-left-color: #4d9eff;
+            color: #b0b0c0;
+        }
+
+        html.dark-mode .note-item:hover,
+        html.dark-mode .bookmark-item:hover {
+            background: linear-gradient(135deg, rgba(77, 158, 255, 0.15) 0%, rgba(61, 127, 223, 0.15) 100%);
+        }
+
+        html.dark-mode .modal-content {
+            background: rgba(26, 31, 46, 0.99);
+            border-color: rgba(77, 158, 255, 0.2);
+        }
+
+        html.dark-mode .form-group input,
+        html.dark-mode .form-group textarea,
+        html.dark-mode .form-group select {
+            background: rgba(42, 47, 58, 0.8);
+            border-color: rgba(77, 158, 255, 0.2);
+        }
+
+        html.dark-mode .form-group input:focus,
+        html.dark-mode .form-group textarea:focus,
+        html.dark-mode .form-group select:focus {
+            border-color: #4d9eff;
+            box-shadow: 0 0 0 4px rgba(77, 158, 255, 0.2);
+        }
+
+        html.dark-mode .stat {
+            background: linear-gradient(135deg, rgba(77, 158, 255, 0.12) 0%, rgba(61, 127, 223, 0.12) 100%);
+            border-color: rgba(77, 158, 255, 0.25);
+        }
+
+        html.dark-mode .widget-action {
+            background: linear-gradient(135deg, rgba(77, 158, 255, 0.12) 0%, rgba(61, 127, 223, 0.12) 100%);
+            border-color: rgba(77, 158, 255, 0.35);
+            color: #4d9eff;
+        }
+
+        html.dark-mode .widget-action:hover {
+            background: linear-gradient(135deg, rgba(77, 158, 255, 0.2) 0%, rgba(61, 127, 223, 0.2) 100%);
+            border-color: #4d9eff;
+        }
+
+        html.dark-mode .list-item {
+            background: linear-gradient(135deg, #1a1f2e 0%, #161b2a 100%);
+            border-left-color: #4d9eff;
+            color: #f5f5f5;
+        }
+
+        html.dark-mode .list-item:hover {
+            background: linear-gradient(135deg, rgba(77, 158, 255, 0.15) 0%, rgba(61, 127, 223, 0.15) 100%);
+        }
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 25px;
+                text-align: center;
+            }
+
+            nav {
+                justify-content: center;
+            }
+
+            .search-header h1 {
+                font-size: 36px;
+            }
+
+            .widgets-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .widget {
+                padding: 24px;
+            }
+
+            .modal-content {
+                padding: 28px;
+                max-width: 90vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🔍</div>
+                <span>Clarity</span>
+            </div>
+            <nav>
+                <a href="#" onclick="openHistoryModal(); return false;">📜 History</a>
+                <a href="#" onclick="openSettingsModal(); return false;">⚙️ Settings</a>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Search Section -->
+            <section class="search-section">
+                <div class="search-header">
+                    <h1>Welcome to <span>Clarity</span></h1>
+                    <p>Your smart browser for understanding search, not just searching</p>
+                </div>
+
+                <div class="search-box">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Search anything or type a URL..."
+                            onkeypress="handleSearchKeypress(event)"
+                        >
+                    </div>
+
+                    <div class="search-actions">
+                        <button onclick="openNoteModal()">📝 New Note</button>
+                        <button onclick="openBookmarkModal()">🔖 Save Page</button>
+                        <button onclick="openSettingsModal()">⚙️ Settings</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Widgets Section -->
+            <section class="widgets-section">
+                <div class="widgets-header">
+                    <h2>Your Dashboard</h2>
+                </div>
+
+                <div class="widgets-grid">
+                    <!-- Notes Widget -->
+                    <div class="widget">
+                        <div class="widget-header">
+                            <span class="widget-title">Notes</span>
+                            <span class="widget-icon">📝</span>
+                        </div>
+                        <div class="widget-content" id="notesPreview"></div>
+                        <div class="widget-action" onclick="openNoteModal()">+ Add Note</div>
+                    </div>
+
+                    <!-- Bookmarks Widget -->
+                    <div class="widget">
+                        <div class="widget-header">
+                            <span class="widget-title">Bookmarks</span>
+                            <span class="widget-icon">🔖</span>
+                        </div>
+                        <div class="widget-content" id="bookmarksPreview"></div>
+                        <div class="widget-action" onclick="openBookmarkModal()">+ Save Page</div>
+                    </div>
+
+                    <!-- Stats Widget -->
+                    <div class="widget">
+                        <div class="widget-header">
+                            <span class="widget-title">Your Stats</span>
+                            <span class="widget-icon">📊</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <!-- Chart -->
+                            <div style="background: linear-gradient(135deg, rgba(0, 102, 255, 0.08) 0%, rgba(77, 158, 255, 0.08) 100%); border-radius: 14px; padding: 16px; position: relative; height: 140px; display: flex; align-items: flex-end; gap: 8px; justify-content: space-around;">
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                    <div id="searchBar" style="width: 100%; background: linear-gradient(180deg, var(--primary) 0%, rgba(0, 102, 255, 0.6) 100%); border-radius: 6px; min-height: 30px; transition: all 0.3s;"></div>
+                                    <small style="font-size: 11px; color: var(--text-secondary);">Searches</small>
+                                </div>
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                    <div id="notesBar" style="width: 100%; background: linear-gradient(180deg, #10b981 0%, rgba(16, 185, 129, 0.6) 100%); border-radius: 6px; min-height: 30px; transition: all 0.3s;"></div>
+                                    <small style="font-size: 11px; color: var(--text-secondary);">Notes</small>
+                                </div>
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                    <div id="bookmarksBar" style="width: 100%; background: linear-gradient(180deg, #f59e0b 0%, rgba(245, 158, 11, 0.6) 100%); border-radius: 6px; min-height: 30px; transition: all 0.3s;"></div>
+                                    <small style="font-size: 11px; color: var(--text-secondary);">Bookmarks</small>
+                                </div>
+                            </div>
+
+                            <!-- Stats Grid -->
+                            <div class="stats-widget">
+                                <div class="stat" style="text-align: center;">
+                                    <div class="stat-value" id="searchCount">0</div>
+                                    <div class="stat-label">Total Searches</div>
+                                </div>
+                                <div class="stat" style="text-align: center;">
+                                    <div class="stat-value" id="notesCount">0</div>
+                                    <div class="stat-label">Total Notes</div>
+                                </div>
+                                <div class="stat" style="text-align: center;">
+                                    <div class="stat-value" id="bookmarksCount">0</div>
+                                    <div class="stat-label">Total Bookmarks</div>
+                                </div>
+                                <div class="stat" style="text-align: center;">
+                                    <div class="stat-value" id="dayStreak">1</div>
+                                    <div class="stat-label">Day Streak</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Links Widget -->
+                    <div class="widget">
+                        <div class="widget-header">
+                            <span class="widget-title">Quick Links</span>
+                            <span class="widget-icon">⚡</span>
+                        </div>
+                        <div class="widget-content" id="quickLinksPreview"></div>
+                        <div class="widget-action" onclick="openQuickLinksModal()">+ Manage</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notes Modal -->
+    <div id="notesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📝 Add New Note</h3>
+                <span class="modal-close" onclick="closeNoteModal()">&times;</span>
+            </div>
+
+            <div class="form-group">
+                <label>Note Title</label>
+                <input type="text" id="noteTitle" placeholder="Enter note title...">
+            </div>
+
+            <div class="form-group">
+                <label>Note Content</label>
+                <textarea id="noteContent" placeholder="Write your note here..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                <select id="noteCategory">
+                    <option value="General">General</option>
+                    <option value="Work">Work</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Education">Education</option>
+                    <option value="Ideas">Ideas</option>
+                </select>
+            </div>
+
+            <div class="list-container" id="notesList"></div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeNoteModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveNote()">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookmarks Modal -->
+    <div id="bookmarksModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔖 Save New Bookmark</h3>
+                <span class="modal-close" onclick="closeBookmarkModal()">&times;</span>
+            </div>
+
+            <div class="form-group">
+                <label>Page Name</label>
+                <input type="text" id="bookmarkName" placeholder="Enter page name...">
+            </div>
+
+            <div class="form-group">
+                <label>Page URL</label>
+                <input type="url" id="bookmarkUrl" placeholder="https://example.com">
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="bookmarkDesc" placeholder="Add a description..."></textarea>
+            </div>
+
+            <div class="list-container" id="bookmarksList"></div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeBookmarkModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveBookmark()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Note Details Modal -->
+    <div id="noteDetailsModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>📝 Note Details</h3>
+                <span class="modal-close" onclick="closeNoteDetailsModal()">&times;</span>
+            </div>
+
+            <div id="noteDetailsContent" style="margin-bottom: 24px;"></div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="editCurrentNote()" style="flex: 1;">✏️ Edit</button>
+                <button class="btn btn-secondary" onclick="copyNoteContent()" style="flex: 1;">📋 Copy</button>
+                <button class="btn btn-danger" onclick="deleteCurrentNote()" style="flex: 1;">🗑️ Delete</button>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeNoteDetailsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookmark Details Modal -->
+    <div id="bookmarkDetailsModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>🔖 Bookmark Details</h3>
+                <span class="modal-close" onclick="closeBookmarkDetailsModal()">&times;</span>
+            </div>
+
+            <div id="bookmarkDetailsContent" style="margin-bottom: 24px;"></div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="visitBookmark()" style="flex: 1;">🌐 Visit</button>
+                <button class="btn btn-secondary" onclick="copyBookmarkUrl()" style="flex: 1;">📋 Copy</button>
+                <button class="btn btn-secondary" onclick="editCurrentBookmark()" style="flex: 1;">✏️ Edit</button>
+                <button class="btn btn-danger" onclick="deleteCurrentBookmark()" style="flex: 1;">🗑️ Delete</button>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeBookmarkDetailsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📜 Search History</h3>
+                <span class="modal-close" onclick="closeHistoryModal()">&times;</span>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <button class="btn btn-secondary" onclick="clearSearchHistory()" style="width: 100%;">Clear History</button>
+            </div>
+
+            <div class="list-container" id="historyList" style="max-height: 400px;"></div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeHistoryModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links Modal -->
+    <div id="quickLinksModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚡ Quick Links</h3>
+                <span class="modal-close" onclick="closeQuickLinksModal()">&times;</span>
+            </div>
+
+            <div id="quickLinksAddForm" style="display: none;">
+                <div class="form-group">
+                    <label>Link Name</label>
+                    <input type="text" id="quickLinkName" placeholder="e.g., YouTube, GitHub...">
+                </div>
+
+                <div class="form-group">
+                    <label>Link URL</label>
+                    <input type="url" id="quickLinkUrl" placeholder="https://example.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Emoji Icon</label>
+                    <input type="text" id="quickLinkEmoji" placeholder="Pick an emoji" maxlength="2">
+                </div>
+            </div>
+
+            <div class="list-container" id="quickLinksList" style="max-height: 400px;"></div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="quickLinksToggleBtn" onclick="toggleQuickLinksForm()">+ Add New</button>
+                <button class="btn btn-primary" id="quickLinksSaveBtn" onclick="saveQuickLink()" style="display: none;">Save Link</button>
+                <button class="btn btn-secondary" onclick="closeQuickLinksModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ Settings</h3>
+                <span class="modal-close" onclick="closeSettingsModal()">&times;</span>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 400;">
+                    <input type="checkbox" id="darkMode" onchange="toggleDarkMode()" style="width: auto; cursor: pointer;">
+                    Dark Mode
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 400;">
+                    <input type="checkbox" id="notifications" onchange="toggleNotifications()" style="width: auto; cursor: pointer;">
+                    Enable Notifications
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>Font Size</label>
+                <select id="fontSize" onchange="changeFontSize()">
+                    <option value="small">Small</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="large">Large</option>
+                </select>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSettingsModal()">Close</button>
+                <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage with Separate Settings
+        let data = {
+            notes: [],
+            bookmarks: [],
+            quickLinks: [],
+            searchHistory: [],
+            searches: 0,
+            dayStreak: 1
+        };
+
+        let settings = {
+            darkMode: false,
+            notifications: true,
+            fontSize: 'medium'
+        };
+
+        let currentNoteId = null;
+        let currentBookmarkId = null;
+
+        // Load data
+        function loadData() {
+            const saved = localStorage.getItem('clarityData');
+            if (saved) {
+                try {
+                    data = JSON.parse(saved);
+                    // Ensure all properties exist
+                    if (!data.notes) data.notes = [];
+                    if (!data.bookmarks) data.bookmarks = [];
+                    if (!data.quickLinks) data.quickLinks = [];
+                    if (!data.searchHistory) data.searchHistory = [];
+                    if (!data.searches) data.searches = 0;
+                    if (!data.dayStreak) data.dayStreak = 1;
+                } catch (e) {
+                    console.error('Error loading data:', e);
+                    data = {
+                        notes: [],
+                        bookmarks: [],
+                        quickLinks: [],
+                        searchHistory: [],
+                        searches: 0,
+                        dayStreak: 1
+                    };
+                }
+            }
+            
+            const savedSettings = localStorage.getItem('claritySettings');
+            if (savedSettings) {
+                try {
+                    settings = JSON.parse(savedSettings);
+                } catch (e) {
+                    console.error('Error loading settings:', e);
+                }
+                applySettings();
+            }
+
+            // Initialize default quick links if empty
+            if (!data.quickLinks || data.quickLinks.length === 0) {
+                data.quickLinks = [
+                    { id: 1, name: 'GitHub', url: 'https://github.com', emoji: '🐙' },
+                    { id: 2, name: 'YouTube', url: 'https://youtube.com', emoji: '🎓' },
+                    { id: 3, name: 'Wikipedia', url: 'https://wikipedia.org', emoji: '📖' }
+                ];
+            }
+
+            updateUI();
+        }
+
+        // Save data
+        function saveData() {
+            localStorage.setItem('clarityData', JSON.stringify(data));
+            updateUI();
+        }
+
+        // Save settings
+        function saveSettings() {
+            localStorage.setItem('claritySettings', JSON.stringify(settings));
+            applySettings();
+        }
+
+        // Apply settings
+        function applySettings() {
+            const html = document.documentElement;
+            
+            if (settings.darkMode) {
+                html.classList.add('dark-mode');
+            } else {
+                html.classList.remove('dark-mode');
+            }
+
+            // Only update DOM elements if they exist
+            const darkModeCheckbox = document.getElementById('darkMode');
+            if (darkModeCheckbox) {
+                darkModeCheckbox.checked = settings.darkMode;
+            }
+
+            const notificationsCheckbox = document.getElementById('notifications');
+            if (notificationsCheckbox) {
+                notificationsCheckbox.checked = settings.notifications;
+            }
+
+            const fontSizeSelect = document.getElementById('fontSize');
+            if (fontSizeSelect) {
+                fontSizeSelect.value = settings.fontSize;
+            }
+
+            let fontSize = '16px';
+            if (settings.fontSize === 'small') fontSize = '14px';
+            if (settings.fontSize === 'large') fontSize = '18px';
+            document.body.style.fontSize = fontSize;
+        }
+
+        // Update UI
+        function updateUI() {
+            updateNotesPreview();
+            updateBookmarksPreview();
+            updateQuickLinksPreview();
+            updateStats();
+            updateNotesList();
+            updateBookmarksList();
+            updateQuickLinksList();
+        }
+
+        // ========== NOTES ==========
+        function openNoteModal() {
+            document.getElementById('notesModal').classList.add('active');
+            document.getElementById('noteTitle').focus();
+            currentNoteId = null;
+        }
+
+        function closeNoteModal() {
+            document.getElementById('notesModal').classList.remove('active');
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            currentNoteId = null;
+        }
+
+        function saveNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            const category = document.getElementById('noteCategory').value;
+
+            if (title && content) {
+                data.notes.unshift({
+                    id: Date.now(),
+                    title,
+                    content,
+                    category,
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString()
+                });
+                saveData();
+                closeNoteModal();
+                showNotification('Note saved! ✓');
+            } else {
+                showNotification('Please fill all fields!');
+            }
+        }
+
+        function showNoteDetails(id) {
+            const note = data.notes.find(n => n.id === id);
+            if (!note) return;
+
+            currentNoteId = id;
+            const content = `
+                <div style="background: var(--surface-alt); padding: 24px; border-radius: 16px; margin-bottom: 20px; border-left: 5px solid var(--primary);">
+                    <h4 style="margin-bottom: 10px; color: var(--primary); font-size: 18px;">${note.title}</h4>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
+                        📅 ${note.date} | 🏷️ ${note.category}
+                    </p>
+                    <p style="line-height: 1.8; white-space: pre-wrap; word-break: break-word; color: var(--text-primary);">
+                        ${note.content}
+                    </p>
+                </div>
+            `;
+
+            document.getElementById('noteDetailsContent').innerHTML = content;
+            document.getElementById('noteDetailsModal').classList.add('active');
+        }
+
+        function closeNoteDetailsModal() {
+            document.getElementById('noteDetailsModal').classList.remove('active');
+            currentNoteId = null;
+        }
+
+        function editCurrentNote() {
+            if (!currentNoteId) return;
+            const note = data.notes.find(n => n.id === currentNoteId);
+            if (!note) return;
+
+            document.getElementById('noteTitle').value = note.title;
+            document.getElementById('noteContent').value = note.content;
+            document.getElementById('noteCategory').value = note.category;
+            
+            deleteNote(currentNoteId);
+            closeNoteDetailsModal();
+            openNoteModal();
+        }
+
+        function copyNoteContent() {
+            if (!currentNoteId) return;
+            const note = data.notes.find(n => n.id === currentNoteId);
+            if (note) {
+                navigator.clipboard.writeText(`${note.title}\n\n${note.content}`);
+                showNotification('Copied to clipboard! 📋');
+            }
+        }
+
+        function deleteCurrentNote() {
+            if (!currentNoteId) return;
+            if (confirm('Delete this note?')) {
+                deleteNote(currentNoteId);
+                closeNoteDetailsModal();
+                showNotification('Note deleted! 🗑️');
+            }
+        }
+
+        function deleteNote(id) {
+            data.notes = data.notes.filter(note => note.id !== id);
+            saveData();
+        }
+
+        function updateNotesPreview() {
+            const preview = document.getElementById('notesPreview');
+            if (data.notes.length === 0) {
+                preview.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 20px; font-size: 13px;">No notes yet. Create your first one!</div>';
+            } else {
+                preview.innerHTML = data.notes.map(note => 
+                    `<div class="note-item" onclick="showNoteDetails(${note.id})" style="cursor: pointer;">
+                        <strong>${note.title.substring(0, 35)}</strong>
+                        ${note.title.length > 35 ? '...' : ''}
+                    </div>`
+                ).join('');
+            }
+        }
+
+        function updateNotesList() {
+            const list = document.getElementById('notesList');
+            if (data.notes.length === 0) {
+                list.innerHTML = '';
+            } else {
+                list.innerHTML = data.notes.slice(0, 8).map(note => `
+                    <div class="list-item" onclick="showNoteDetails(${note.id})" style="cursor: pointer;">
+                        <div class="list-item-text">
+                            <strong>${note.title}</strong><br>
+                            <small>${note.category} • ${note.date}</small>
+                        </div>
+                        <span class="list-item-delete" onclick="event.stopPropagation(); deleteNote(${note.id})">✕</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ========== BOOKMARKS ==========
+        function openBookmarkModal() {
+            document.getElementById('bookmarksModal').classList.add('active');
+            document.getElementById('bookmarkName').focus();
+            currentBookmarkId = null;
+        }
+
+        function closeBookmarkModal() {
+            document.getElementById('bookmarksModal').classList.remove('active');
+            document.getElementById('bookmarkName').value = '';
+            document.getElementById('bookmarkUrl').value = '';
+            document.getElementById('bookmarkDesc').value = '';
+            currentBookmarkId = null;
+        }
+
+        function saveBookmark() {
+            const name = document.getElementById('bookmarkName').value.trim();
+            const url = document.getElementById('bookmarkUrl').value.trim();
+
+            if (name && url) {
+                data.bookmarks.unshift({
+                    id: Date.now(),
+                    name,
+                    url,
+                    desc: document.getElementById('bookmarkDesc').value.trim(),
+                    date: new Date().toLocaleDateString()
+                });
+                saveData();
+                closeBookmarkModal();
+                showNotification('Bookmark saved! ✓');
+            } else {
+                showNotification('Please fill required fields!');
+            }
+        }
+
+        function showBookmarkDetails(id) {
+            const bookmark = data.bookmarks.find(b => b.id === id);
+            if (!bookmark) return;
+
+            currentBookmarkId = id;
+            const content = `
+                <div style="background: var(--surface-alt); padding: 24px; border-radius: 16px; margin-bottom: 20px; border-left: 5px solid var(--primary);">
+                    <h4 style="margin-bottom: 10px; color: var(--primary); font-size: 18px;">${bookmark.name}</h4>
+                    <p style="margin-bottom: 12px; word-break: break-all;">
+                        <a href="${bookmark.url}" style="color: var(--primary); text-decoration: none; font-weight: 600;" target="_blank">${bookmark.url}</a>
+                    </p>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 15px;">
+                        📅 ${bookmark.date}
+                    </p>
+                    ${bookmark.desc ? `<p style="line-height: 1.6; color: var(--text-primary);">${bookmark.desc}</p>` : ''}
+                </div>
+            `;
+
+            document.getElementById('bookmarkDetailsContent').innerHTML = content;
+            document.getElementById('bookmarkDetailsModal').classList.add('active');
+        }
+
+        function closeBookmarkDetailsModal() {
+            document.getElementById('bookmarkDetailsModal').classList.remove('active');
+            currentBookmarkId = null;
+        }
+
+        function visitBookmark() {
+            if (!currentBookmarkId) return;
+            const bookmark = data.bookmarks.find(b => b.id === currentBookmarkId);
+            if (bookmark) window.open(bookmark.url, '_blank');
+        }
+
+        function copyBookmarkUrl() {
+            if (!currentBookmarkId) return;
+            const bookmark = data.bookmarks.find(b => b.id === currentBookmarkId);
+            if (bookmark) {
+                navigator.clipboard.writeText(bookmark.url);
+                showNotification('URL copied! 📋');
+            }
+        }
+
+        function editCurrentBookmark() {
+            if (!currentBookmarkId) return;
+            const bookmark = data.bookmarks.find(b => b.id === currentBookmarkId);
+            if (!bookmark) return;
+
+            document.getElementById('bookmarkName').value = bookmark.name;
+            document.getElementById('bookmarkUrl').value = bookmark.url;
+            document.getElementById('bookmarkDesc').value = bookmark.desc;
+            
+            deleteBookmark(currentBookmarkId);
+            closeBookmarkDetailsModal();
+            openBookmarkModal();
+        }
+
+        function deleteCurrentBookmark() {
+            if (!currentBookmarkId) return;
+            if (confirm('Delete this bookmark?')) {
+                deleteBookmark(currentBookmarkId);
+                closeBookmarkDetailsModal();
+                showNotification('Bookmark deleted! 🗑️');
+            }
+        }
+
+        function deleteBookmark(id) {
+            data.bookmarks = data.bookmarks.filter(bm => bm.id !== id);
+            saveData();
+        }
+
+        function updateBookmarksPreview() {
+            const preview = document.getElementById('bookmarksPreview');
+            if (data.bookmarks.length === 0) {
+                preview.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 20px; font-size: 13px;">No bookmarks yet. Save your first page!</div>';
+            } else {
+                preview.innerHTML = data.bookmarks.map(bm => 
+                    `<div class="note-item" onclick="showBookmarkDetails(${bm.id})" style="cursor: pointer;">
+                        <strong>${bm.name.substring(0, 35)}</strong>
+                        ${bm.name.length > 35 ? '...' : ''}
+                    </div>`
+                ).join('');
+            }
+        }
+
+        function updateBookmarksList() {
+            const list = document.getElementById('bookmarksList');
+            if (data.bookmarks.length === 0) {
+                list.innerHTML = '';
+            } else {
+                list.innerHTML = data.bookmarks.slice(0, 8).map(bm => `
+                    <div class="list-item" onclick="showBookmarkDetails(${bm.id})" style="cursor: pointer;">
+                        <div class="list-item-text">
+                            <strong>${bm.name}</strong><br>
+                            <small><a href="${bm.url}" target="_blank" style="color: var(--primary);" onclick="event.stopPropagation();">Visit</a> • ${bm.date}</small>
+                        </div>
+                        <span class="list-item-delete" onclick="event.stopPropagation(); deleteBookmark(${bm.id})">✕</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ========== QUICK LINKS ==========
+        function openQuickLinksModal() {
+            document.getElementById('quickLinksModal').classList.add('active');
+            updateQuickLinksList();
+            hideQuickLinksForm();
+        }
+
+        function closeQuickLinksModal() {
+            document.getElementById('quickLinksModal').classList.remove('active');
+            document.getElementById('quickLinkName').value = '';
+            document.getElementById('quickLinkUrl').value = '';
+            document.getElementById('quickLinkEmoji').value = '';
+            hideQuickLinksForm();
+        }
+
+        function toggleQuickLinksForm() {
+            const form = document.getElementById('quickLinksAddForm');
+            const toggleBtn = document.getElementById('quickLinksToggleBtn');
+            const saveBtn = document.getElementById('quickLinksSaveBtn');
+            
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                toggleBtn.style.display = 'none';
+                saveBtn.style.display = 'block';
+                document.getElementById('quickLinkName').focus();
+            } else {
+                hideQuickLinksForm();
+            }
+        }
+
+        function hideQuickLinksForm() {
+            const form = document.getElementById('quickLinksAddForm');
+            const toggleBtn = document.getElementById('quickLinksToggleBtn');
+            const saveBtn = document.getElementById('quickLinksSaveBtn');
+            
+            form.style.display = 'none';
+            toggleBtn.style.display = 'block';
+            saveBtn.style.display = 'none';
+        }
+
+        function saveQuickLink() {
+            const name = document.getElementById('quickLinkName').value.trim();
+            const url = document.getElementById('quickLinkUrl').value.trim();
+            const emoji = document.getElementById('quickLinkEmoji').value.trim() || '🔗';
+
+            if (name && url) {
+                data.quickLinks.unshift({
+                    id: Date.now(),
+                    name,
+                    url,
+                    emoji
+                });
+                saveData();
+                document.getElementById('quickLinkName').value = '';
+                document.getElementById('quickLinkUrl').value = '';
+                document.getElementById('quickLinkEmoji').value = '';
+                updateQuickLinksList();
+                hideQuickLinksForm();
+                showNotification('Link added! ✓');
+            } else {
+                showNotification('Please fill required fields!');
+            }
+        }
+
+        function deleteQuickLink(id) {
+            data.quickLinks = data.quickLinks.filter(ql => ql.id !== id);
+            saveData();
+            updateQuickLinksList();
+        }
+
+        function updateQuickLinksPreview() {
+            const preview = document.getElementById('quickLinksPreview');
+            if (data.quickLinks.length === 0) {
+                preview.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 20px; font-size: 13px;">No quick links</div>';
+            } else {
+                preview.innerHTML = data.quickLinks.map(ql => 
+                    `<div class="note-item" onclick="window.open('${ql.url}', '_blank')" style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                        <span>${ql.emoji}</span>
+                        <span>${ql.name}</span>
+                    </div>`
+                ).join('');
+            }
+        }
+
+        function updateQuickLinksList() {
+            const list = document.getElementById('quickLinksList');
+            if (data.quickLinks.length === 0) {
+                list.innerHTML = '';
+            } else {
+                list.innerHTML = data.quickLinks.map(ql => `
+                    <div class="list-item">
+                        <div class="list-item-text" onclick="window.open('${ql.url}', '_blank')" style="cursor: pointer;">
+                            <strong>${ql.emoji} ${ql.name}</strong><br>
+                            <small><a href="${ql.url}" target="_blank" style="color: var(--primary);" onclick="event.stopPropagation();">${ql.url.substring(0, 40)}</a></small>
+                        </div>
+                        <span class="list-item-delete" onclick="event.stopPropagation(); deleteQuickLink(${ql.id})">✕</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ========== SEARCH ==========
+        function handleSearchKeypress(event) {
+            if (event.key === 'Enter') {
+                performSearch();
+            }
+        }
+
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (query) {
+                data.searches++;
+                // Add to search history with timestamp
+                data.searchHistory.unshift({
+                    id: Date.now(),
+                    query: query,
+                    timestamp: new Date().toLocaleTimeString()
+                });
+                // Keep only last 50 searches
+                if (data.searchHistory.length > 50) {
+                    data.searchHistory = data.searchHistory.slice(0, 50);
+                }
+                saveData();
+                window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+                document.getElementById('searchInput').value = '';
+                showNotification(`🔍 Searching for: ${query}`);
+            }
+        }
+
+        // ========== HISTORY ==========
+        function openHistoryModal() {
+            updateHistoryList();
+            document.getElementById('historyModal').classList.add('active');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.remove('active');
+        }
+
+        function updateHistoryList() {
+            const list = document.getElementById('historyList');
+            if (!data.searchHistory || data.searchHistory.length === 0) {
+                list.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 40px 20px;">No search history yet</div>';
+            } else {
+                list.innerHTML = data.searchHistory.map(item => `
+                    <div class="list-item">
+                        <div class="list-item-text">
+                            <strong>🔍 ${item.query}</strong><br>
+                            <small>${item.timestamp}</small>
+                        </div>
+                        <span class="list-item-delete" onclick="event.stopPropagation(); removeHistoryItem(${item.id})">✕</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeHistoryItem(id) {
+            data.searchHistory = data.searchHistory.filter(item => item.id !== id);
+            saveData();
+            updateHistoryList();
+        }
+
+        function clearSearchHistory() {
+            if (confirm('Clear all search history?')) {
+                data.searchHistory = [];
+                saveData();
+                updateHistoryList();
+                showNotification('History cleared! 🗑️');
+            }
+        }
+
+        // ========== STATS ==========
+        function updateStats() {
+            document.getElementById('searchCount').textContent = data.searches;
+            document.getElementById('notesCount').textContent = data.notes.length;
+            document.getElementById('bookmarksCount').textContent = data.bookmarks.length;
+            document.getElementById('dayStreak').textContent = data.dayStreak;
+            
+            // Update chart bars
+            const maxValue = Math.max(data.searches || 1, data.notes.length || 1, data.bookmarks.length || 1, 10);
+            const searchHeight = Math.max(30, (data.searches / maxValue) * 120);
+            const notesHeight = Math.max(30, (data.notes.length / maxValue) * 120);
+            const bookmarksHeight = Math.max(30, (data.bookmarks.length / maxValue) * 120);
+            
+            const searchBar = document.getElementById('searchBar');
+            const notesBar = document.getElementById('notesBar');
+            const bookmarksBar = document.getElementById('bookmarksBar');
+            
+            if (searchBar) searchBar.style.height = searchHeight + 'px';
+            if (notesBar) notesBar.style.height = notesHeight + 'px';
+            if (bookmarksBar) bookmarksBar.style.height = bookmarksHeight + 'px';
+        }
+
+        // ========== SETTINGS ==========
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function toggleDarkMode() {
+            settings.darkMode = document.getElementById('darkMode').checked;
+            saveSettings();
+            showNotification(settings.darkMode ? '🌙 Dark mode enabled' : '☀️ Light mode enabled');
+        }
+
+        function toggleNotifications() {
+            settings.notifications = document.getElementById('notifications').checked;
+            saveSettings();
+            showNotification(settings.notifications ? '🔔 Notifications on' : '🔕 Notifications off');
+        }
+
+        function changeFontSize() {
+            settings.fontSize = document.getElementById('fontSize').value;
+            saveSettings();
+            showNotification(`Font size: ${settings.fontSize} 📝`);
+        }
+
+        function clearAllData() {
+            if (confirm('This will delete EVERYTHING. Are you sure?')) {
+                data = {
+                    notes: [],
+                    bookmarks: [],
+                    quickLinks: [],
+                    searches: 0,
+                    dayStreak: 1
+                };
+                localStorage.removeItem('clarityData');
+                updateUI();
+                closeSettingsModal();
+                showNotification('All data cleared! 🗑️');
+            }
+        }
+
+        // ========== NOTIFICATIONS ==========
+        function showNotification(message) {
+            if (!settings.notifications) return;
+
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                right: 30px;
+                background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+                color: white;
+                padding: 16px 24px;
+                border-radius: 14px;
+                box-shadow: 0 10px 30px rgba(0, 102, 255, 0.35);
+                animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+                z-index: 2000;
+                max-width: 320px;
+                font-weight: 600;
+                letter-spacing: 0.2px;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideDown 0.3s ease-out forwards';
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3500);
+        }
+
+        // Close modals
+        document.addEventListener('click', function(event) {
+            const modals = ['notesModal', 'bookmarksModal', 'settingsModal', 'quickLinksModal', 'noteDetailsModal', 'bookmarkDetailsModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        // Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+
+        // Initialize
+        window.addEventListener('load', loadData);
+    </script>
+</body>
+</html>
